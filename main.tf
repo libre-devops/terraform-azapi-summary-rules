@@ -8,6 +8,8 @@ resource "azapi_resource" "summary_rules" {
   name      = each.key
   parent_id = var.workspace_id
 
+  retry = var.retry_error_message_regex == null ? null : { error_message_regex = var.retry_error_message_regex }
+
   body = {
     properties = merge(
       {
