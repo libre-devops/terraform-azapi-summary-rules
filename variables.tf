@@ -4,6 +4,18 @@ variable "api_version" {
   default     = "2025-07-01"
 }
 
+variable "retry_error_message_regex" {
+  description = <<DESC
+Regular expressions azapi retries on when a summary rule call fails. The default covers the
+freshly created workspace propagation race, where the workspace PUT has returned but the summary
+rules provider still 404s it moments later (caught live: "The workspace could not be found" on a
+rule created seconds after its workspace), plus transient service noise. azapi retries matching
+errors with backoff until the operation timeout. Set null to disable retries.
+DESC
+  type        = list(string)
+  default     = ["(?i)workspace could not be found", "(?i)too many requests", "(?i)service unavailable", "(?i)internal server error"]
+}
+
 variable "summary_rules" {
   description = <<DESC
 Summary rules keyed by rule name, all created on the parent workspace. Each rule batch-aggregates a
@@ -73,16 +85,4 @@ variable "workspace_id" {
     condition     = can(regex("(?i)/providers/Microsoft\\.OperationalInsights/workspaces/[^/]+$", var.workspace_id))
     error_message = "workspace_id must be a Log Analytics workspace resource id."
   }
-}
-
-variable "retry_error_message_regex" {
-  description = <<DESC
-Regular expressions azapi retries on when a summary rule call fails. The default covers the
-freshly created workspace propagation race, where the workspace PUT has returned but the summary
-rules provider still 404s it moments later (caught live: "The workspace could not be found" on a
-rule created seconds after its workspace), plus transient service noise. azapi retries matching
-errors with backoff until the operation timeout. Set null to disable retries.
-DESC
-  type        = list(string)
-  default     = ["(?i)workspace could not be found", "(?i)too many requests", "(?i)service unavailable", "(?i)internal server error"]
 }
